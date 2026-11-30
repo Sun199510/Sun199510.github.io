@@ -215,7 +215,7 @@
 
   function render() {
     document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
-    document.title = t(S.profile.name) + (state.lang === 'zh' ? ' 的个人主页' : '');
+    document.title = state.lang === 'zh' ? '孙劲男 (Jingnan Sun) · 约翰斯·霍普金斯大学' : 'Jingnan Sun (孙劲男) · Johns Hopkins University';
     document.getElementById('lang-toggle').textContent = ui('langBtn');
 
     app.innerHTML =
