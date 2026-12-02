@@ -10,14 +10,14 @@
       research: 'Research', ongoing: 'Ongoing Projects', news: 'News', pubs: 'Publications', selected: 'First & Co-first Author', all: 'Collaborations',
       experience: 'Experience', education: 'Education', awards: 'Awards & Honors', service: 'Academic Service',
       showMore: 'Show more', showLess: 'Show less', bibtex: 'BibTeX', copy: 'Copy', copied: 'Copied',
-      updated: 'Last updated', equal: '* equal contribution', corresponding: '† corresponding author',
+      updated: 'Last updated', views: 'Views', equal: '* equal contribution', corresponding: '† corresponding author',
       langBtn: '中文'
     },
     zh: {
       research: '研究方向', ongoing: '在研项目', news: '最新动态', pubs: '论文发表', selected: '一作 / 共一', all: '合作论文',
       experience: '工作经历', education: '教育背景', awards: '奖励与荣誉', service: '学术服务',
       showMore: '展开更多', showLess: '收起', bibtex: 'BibTeX', copy: '复制', copied: '已复制',
-      updated: '最后更新', equal: '* 共同第一作者', corresponding: '† 通讯作者',
+      updated: '最后更新', views: '浏览次数', equal: '* 共同第一作者', corresponding: '† 通讯作者',
       langBtn: 'EN'
     }
   };
@@ -25,6 +25,7 @@
   var state = {
     lang: initialLang(),
     pubFilter: 'selected',
+    views: null,
     newsOpen: false,
     openBib: {}
   };
@@ -227,8 +228,32 @@
       renderTimeline('experience', S.experience) +
       renderList('awards', S.awards) +
       renderList('service', S.service) +
-      '<footer class="footer">' + ui('updated') + ': ' + esc(S.lastUpdated || '') +
-        (S.footer ? ' · ' + t(S.footer) : '') + '</footer>';
+      '<footer class="footer"><span class="views">' + viewsText() + '</span><span>' + ui('updated') + ': ' + esc(S.lastUpdated || '') +
+        (S.footer ? ' · ' + t(S.footer) : '') + '</span></footer>';
+  }
+
+  /* ---------- 浏览次数 ----------
+     计数存在免费服务 Abacus 上；只有线上网址会加 1，本地预览只读取。
+     同一个标签页里刷新不重复计数；服务连不上时不显示。 */
+  function viewsText() {
+    return state.views === null ? '' : ui('views') + ': ' + state.views.toLocaleString('en-US');
+  }
+
+  function loadViews() {
+    var live = location.hostname === 'sun199510.github.io';
+    var counted = false;
+    try { counted = sessionStorage.getItem('counted') === '1'; } catch (e) {}
+    var act = live && !counted ? 'hit' : 'get';
+    fetch('https://abacus.jasoncameron.dev/' + act + '/hp-7c41e9d2/views', { referrerPolicy: 'no-referrer' })
+      .then(function (r) { if (!r.ok) throw new Error('counter'); return r.json(); })
+      .then(function (d) {
+        if (typeof d.value !== 'number') return;
+        if (act === 'hit') { try { sessionStorage.setItem('counted', '1'); } catch (e) {} }
+        state.views = d.value;
+        var el = document.querySelector('.views');
+        if (el) el.textContent = viewsText();
+      })
+      .catch(function () {});
   }
 
   /* ---------- 交互 ---------- */
@@ -275,4 +300,5 @@
   });
 
   render();
+  loadViews();
 })();
